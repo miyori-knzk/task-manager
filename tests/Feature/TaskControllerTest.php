@@ -25,6 +25,17 @@ class TaskControllerTest extends TestCase
         $response->assertViewHas('tasks');
     }
 
+    /** @test */
+    public function ユーザーはタスク詳細を取得できる(): void
+    {
+        $user = User::factory()->create();
+        $task = Task::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->get(route('tasks.show', $task));
+
+        $response->assertStatus(200);
+        $response->assertViewHas('task');
+    }
 
     /** @test */
     public function ユーザーはタスク作成画面を表示できる(): void
@@ -167,7 +178,7 @@ class TaskControllerTest extends TestCase
         $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
     }
 
-    /**@test */
+    /** @test */
     public function 他人のタスク詳細にアクセスすると403エラーになる(): void
     {
         $user = User::factory()->create();
@@ -178,10 +189,10 @@ class TaskControllerTest extends TestCase
 
         $responce = $this->actingAs($user)->get(route('tasks.show', $task));
 
-        $responce->assertForbitten();
+        $responce->assertForbidden();
     }
 
-    /**@test */
+    /** @test */
     public function 他人のタスク編集画面にアクセスすると403エラーになる(): void
     {
         $user = User::factory()->create();
@@ -192,17 +203,18 @@ class TaskControllerTest extends TestCase
 
         $responce = $this->actingAs($user)->get(route('tasks.edit', $task));
 
-        $responce->assertForbitten();
+        $responce->assertForbidden();
     }
 
-    /**@test */
-    public function 他人のタスクを更新すると403エラーになる(): void
+    /** @test */
+    public function 他人のタスクを更新しようとすると403エラーになる(): void
     {
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
         $task = Task::factory()->create([
             'user_id' => $otherUser->id,
         ]);
+        $category = Category::factory()->create();
 
         $responce = $this->actingAs($user)->put(route('tasks.update', $task), [
             'title' => '不正な更新',
@@ -210,10 +222,10 @@ class TaskControllerTest extends TestCase
             'category_id' => $category->id,
         ]);
 
-        $responce->assertForbitten();
+        $responce->assertForbidden();
     }
 
-    /**@test */
+    /** @test */
     public function 他人のタスクを削除しようとすると403エラーになる(): void
     {
         $user = User::factory()->create();
@@ -224,8 +236,7 @@ class TaskControllerTest extends TestCase
 
         $responce = $this->actingAs($user)->delete(route('tasks.destroy', $task));
 
-        $responce->assertForbitten();
+        $responce->assertForbidden();
     }
-
 
 }
