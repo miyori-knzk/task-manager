@@ -82,7 +82,7 @@ http://localhost
 1. **リポジトリをクローン**
 
     ```
-    git clone https://○○○○○○
+    git clone https://github.com/miyori-knzk/task-manager.git
     ```
 
 2. **.envファイルの準備**
